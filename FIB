@@ -1,0 +1,394 @@
+
+import React, { useMemo, useState } from "react";
+import { motion } from "framer-motion";
+import {
+  ShoppingCart,
+  Star,
+  Waves,
+  Mic2,
+  Sparkles,
+  Shirt,
+  Crown,
+  Music2,
+  CalendarDays,
+  MapPin,
+  Plus,
+  Minus,
+  CheckCircle2,
+  Disc3,
+  Sun,
+  Ticket,
+  Radio,
+  Zap,
+  Martini,
+  Tent,
+} from "lucide-react";
+import { Card, CardContent } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+
+const passes = [
+  {
+    id: "general",
+    name: "Abono General",
+    price: 39,
+    tag: "Para entrar de día y salir pensando que era pronto",
+    perks: ["Acceso al festival", "Escenarios principales", "Zona gastro", "Actividades nostalgia", "Pulsera oficial"],
+    color: "from-orange-400 to-pink-500",
+  },
+  {
+    id: "vip",
+    name: "Abono VIP Pablo",
+    price: 69,
+    tag: "La sombra, la barra rápida y la dignidad",
+    perks: ["Acceso general", "Zona VIP con Pablo", "Barra rápida", "Photocall exclusivo", "Baños premium", "Pulsera dorada"],
+    color: "from-violet-500 to-fuchsia-500",
+  },
+  {
+    id: "pack",
+    name: "Pack Sábado Legendario",
+    price: 95,
+    tag: "Todo incluido para no improvisar, que ya tenemos edad",
+    perks: ["Abono VIP", "Camiseta oficial", "Clase Aquagym", "Podcast live", "Welcome drink", "Acceso early sunset"],
+    color: "from-cyan-400 to-blue-500",
+  },
+];
+
+const headliners = [
+  "Dorian Gray y Las Rodillas",
+  "Vetusta Siesta",
+  "La Casa Azul Marino",
+  "Two Door Cinema Club Sandwich",
+  "Love of Lesbian Brunch",
+  "Carlos Sadness SPF50",
+];
+
+
+const lineup = {
+  "Escenario Sábado": ["Dorian Gray y Las Rodillas", "Vetusta Siesta", "La Casa Azul Marino", "Los Aperitivos", "DJ Ibuprofeno"],
+  "Escenario Piscina": ["Raúl Aquagym Live", "Chiringuito Sound System", "Vermut Brothers", "Las Chanclas Cósmicas"],
+  "Escenario Podcast": ["Álvaro en Directo", "Hoy Me Lío Poco", "Historias de Afterwork", "Mesa Redonda: ¿Dónde cenamos?"],
+  "Carpa Remember": ["DJ Modo Avión", "SMS Revival", "Tuenti All Stars", "La Ruta del Grupo de WhatsApp"],
+};
+
+
+const schedule = [
+  { time: "12:00", title: "Apertura de puertas", place: "Entrada principal", icon: <Ticket className="h-4 w-4" /> },
+  { time: "12:30", title: "Aquagym con Raúl", place: "Escenario Piscina", icon: <Waves className="h-4 w-4" /> },
+  { time: "14:00", title: "Vermut & Indie suave", place: "Escenario Sábado", icon: <Martini className="h-4 w-4" /> },
+  { time: "17:30", title: "Podcast con Álvaro", place: "Escenario Podcast", icon: <Mic2 className="h-4 w-4" /> },
+  { time: "20:30", title: "Atardecer Headliner", place: "Escenario Sábado", icon: <Sun className="h-4 w-4" /> },
+  { time: "00:00", title: "Carpa Remember 90/00", place: "Carpa Remember", icon: <Disc3 className="h-4 w-4" /> },
+];
+
+
+const experiences = [
+  {
+    icon: <Crown className="h-7 w-7" />,
+    title: "Zona VIP con Pablo",
+    text: "Sombra estratégica, barra rápida, sofás, pulsera dorada y una vista perfecta para decir ‘yo aquí estoy fenomenal’. La zona donde el sábado se vive sin colas innecesarias.",
+    badge: "VIP",
+  },
+  {
+    icon: <Waves className="h-7 w-7" />,
+    title: "Aquagym con Raúl",
+    text: "Clase acuática con hits de los 90/2000, coreografías fáciles y nivel físico compatible con haber salido el viernes ‘solo a una’. Empieza a las 12:30.",
+    badge: "12:30",
+  },
+  {
+    icon: <Sparkles className="h-7 w-7" />,
+    title: "Stand LaugLow",
+    text: "Glitter, neón, brilli-brilli y retoque festivalero para salir en todas las fotos como si el filtro viniera instalado de serie.",
+    badge: "Glow up",
+  },
+  {
+    icon: <Mic2 className="h-7 w-7" />,
+    title: "Podcast con Álvaro",
+    text: "Historias de sábados míticos, planes que empezaban tranquilos y la ciencia de decir ‘me voy pronto’ sin cumplirlo jamás.",
+    badge: "Live",
+  },
+];
+
+const merch = [
+  { name: "Camiseta oficial", price: 22, emoji: "👕", id: "tshirt" },
+  { name: "Vaso reutilizable", price: 8, emoji: "🥤", id: "cup" },
+  { name: "Tote bag sábado", price: 14, emoji: "🛍️", id: "tote" },
+  { name: "Gafas festivaleras", price: 12, emoji: "🕶️", id: "glasses" },
+  { name: "Gorra ‘mañana no madrugo’", price: 18, emoji: "🧢", id: "cap" },
+  { name: "Pack pegatinas remember", price: 6, emoji: "📼", id: "stickers" },
+];
+
+const merchMap = merch.reduce((acc, item) => ({ ...acc, [item.id]: item }), {});
+
+export default function FestivalPage() {
+  const initialCart = [...passes.map((p) => p.id), ...merch.map((m) => m.id)].reduce((acc, id) => ({ ...acc, [id]: 0 }), {});
+  const [cart, setCart] = useState(initialCart);
+
+  const total = useMemo(() => {
+    const passTotal = passes.reduce((sum, p) => sum + cart[p.id] * p.price, 0);
+    const merchTotal = merch.reduce((sum, item) => sum + cart[item.id] * item.price, 0);
+    return passTotal + merchTotal;
+  }, [cart]);
+
+  const itemsInCart = Object.entries(cart).filter(([, qty]) => qty > 0);
+
+  const changeQty = (id, delta) => {
+    setCart((current) => ({ ...current, [id]: Math.max(0, current[id] + delta) }));
+  };
+
+  return (
+    <div className="min-h-screen overflow-hidden bg-[#080313] text-white">
+      <div className="fixed inset-0 bg-[radial-gradient(circle_at_15%_8%,_rgba(255,115,0,0.45),_transparent_28%),radial-gradient(circle_at_85%_0%,_rgba(0,212,216,0.30),_transparent_30%),radial-gradient(circle_at_50%_92%,_rgba(190,24,255,0.38),_transparent_40%)]" />
+      <div className="fixed inset-0 opacity-[0.16] [background-image:linear-gradient(rgba(255,255,255,0.18)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.18)_1px,transparent_1px)] [background-size:44px_44px]" />
+
+      <div className="relative">
+        <nav className="mx-auto flex max-w-7xl items-center justify-between px-6 py-5">
+          <div className="flex items-center gap-3">
+            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-orange-300 via-pink-500 to-cyan-300 shadow-lg shadow-pink-500/30">
+              <Music2 className="h-7 w-7 text-[#080313]" />
+            </div>
+            <div>
+              <p className="text-xs uppercase tracking-[0.35em] text-orange-200">Festival 2026</p>
+              <h1 className="text-xl font-black">Me Gustan los Sábados</h1>
+            </div>
+          </div>
+          <div className="hidden items-center gap-6 text-sm font-bold text-white/75 md:flex">
+            <a href="#cartel" className="hover:text-orange-200">Cartel</a>
+            <a href="#abonos" className="hover:text-orange-200">Abonos</a>
+            <a href="#experiencias" className="hover:text-orange-200">Experiencias</a>
+            <a href="#merch" className="hover:text-orange-200">Merch</a>
+          </div>
+          <Button className="rounded-full bg-white text-[#080313] hover:bg-orange-100">
+            <ShoppingCart className="mr-2 h-4 w-4" /> {total}€
+          </Button>
+        </nav>
+
+        <header className="mx-auto grid max-w-7xl grid-cols-1 items-center gap-10 px-6 pb-16 pt-8 md:grid-cols-[1.05fr_0.95fr] md:pt-12">
+          <motion.section initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7 }}>
+            <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-orange-300/30 bg-white/10 px-4 py-2 text-sm text-orange-100 shadow-xl backdrop-blur">
+              <Zap className="h-4 w-4 fill-orange-300 text-orange-300" /> A falta de FIB, nos sobra sábado
+            </div>
+            <h2 className="text-5xl font-black leading-[0.95] md:text-8xl">
+              No estamos mayores.
+              <span className="block bg-gradient-to-r from-orange-200 via-pink-300 to-cyan-200 bg-clip-text text-transparent">Estamos en cartel.</span>
+            </h2>
+            <p className="mt-6 max-w-2xl text-lg leading-8 text-white/80">
+              El festival para la generación que ya mira la previsión del tiempo, pregunta por la sombra y aun así acaba en primera fila cantando como en 2006.
+            </p>
+            <div className="mt-8 flex flex-wrap gap-4 text-sm text-white/85">
+              <span className="flex items-center gap-2 rounded-full bg-white/10 px-4 py-2"><CalendarDays className="h-4 w-4 text-orange-200" /> Sábado 12 septiembre 2026</span>
+              <span className="flex items-center gap-2 rounded-full bg-white/10 px-4 py-2"><MapPin className="h-4 w-4 text-cyan-200" /> Parque del Sol</span>
+              <span className="flex items-center gap-2 rounded-full bg-white/10 px-4 py-2"><Tent className="h-4 w-4 text-pink-200" /> Indie · piscina · remember · vermut</span>
+            </div>
+            <div className="mt-9 flex flex-wrap gap-4">
+              <Button className="rounded-full bg-gradient-to-r from-orange-300 to-pink-400 px-7 py-6 text-base font-black text-[#080313] hover:opacity-90">
+                Comprar abonos
+              </Button>
+              <Button variant="outline" className="rounded-full border-white/25 bg-white/5 px-7 py-6 text-base font-black text-white hover:bg-white/15">
+                Ver cartel
+              </Button>
+            </div>
+          </motion.section>
+
+          <motion.section initial={{ opacity: 0, scale: 0.92 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.8 }} className="relative">
+            <div className="absolute -inset-8 rounded-full bg-gradient-to-br from-orange-400/30 to-fuchsia-500/20 blur-3xl" />
+            <Card className="relative overflow-hidden rounded-[2.2rem] border-white/10 bg-[#150720]/85 text-white shadow-2xl backdrop-blur">
+              <CardContent className="p-0">
+                <div className="bg-gradient-to-r from-orange-300 via-pink-400 to-cyan-300 px-6 py-4 text-[#080313]">
+                  <p className="text-xs font-black uppercase tracking-[0.35em]">Cartel oficial</p>
+                  <h3 className="text-4xl font-black uppercase leading-none">Sábado Fest</h3>
+                </div>
+                <div className="p-7">
+                  <div className="mb-6 text-center">
+                    <p className="text-sm uppercase tracking-[0.35em] text-cyan-200">Me Gustan los Sábados presenta</p>
+                    <h4 className="mt-2 text-5xl font-black uppercase leading-none md:text-6xl">30+ Live</h4>
+                    <p className="mt-2 text-orange-200">A falta de FIB, nos sobra sábado</p>
+                  </div>
+                  <div className="space-y-3 text-center">
+                    {headliners.map((artist, index) => (
+                      <div key={artist} className={`${index < 2 ? "text-3xl md:text-4xl" : "text-xl md:text-2xl"} font-black uppercase tracking-tight`}>
+                        {artist}
+                      </div>
+                    ))}
+                  </div>
+                  <div className="mt-7 grid grid-cols-3 gap-2 text-center text-xs font-bold uppercase text-white/80">
+                    <div className="rounded-2xl bg-white/10 p-3">Indie</div>
+                    <div className="rounded-2xl bg-white/10 p-3">Pop 00s</div>
+                    <div className="rounded-2xl bg-white/10 p-3">Piscina</div>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          </motion.section>
+        </header>
+
+        <main className="mx-auto max-w-7xl px-6 pb-20">
+          <section id="cartel" className="mb-16">
+            <div className="mb-8 flex flex-col justify-between gap-4 md:flex-row md:items-end">
+              <div>
+                <p className="text-sm uppercase tracking-[0.3em] text-cyan-200">Front page</p>
+                <h3 className="text-4xl font-black md:text-5xl">Artistas invitados y cartel</h3>
+                <p className="mt-3 max-w-2xl text-white/70">Un line-up ficticio con espíritu festivalero: indie, remember, piscina, podcast y ese punto de humor treintañero que hace que todo merezca la pena.</p>
+              </div>
+              <div className="rounded-2xl bg-white/10 px-5 py-3 text-right">
+                <p className="text-sm text-white/60">Slogan oficial</p>
+                <p className="text-xl font-black text-orange-200">No estamos mayores. Estamos en cartel.</p>
+              </div>
+            </div>
+
+            <div className="grid gap-5 md:grid-cols-4">
+              {Object.entries(lineup).map(([stage, artists]) => (
+                <Card key={stage} className="rounded-[2rem] border-white/10 bg-white/10 text-white shadow-xl backdrop-blur">
+                  <CardContent className="p-6">
+                    <div className="mb-4 flex items-center gap-3">
+                      <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br from-orange-300 to-pink-500 text-[#080313]"><Radio className="h-5 w-5" /></div>
+                      <h4 className="text-xl font-black">{stage}</h4>
+                    </div>
+                    <div className="space-y-3">
+                      {artists.map((artist, index) => (
+                        <div key={artist} className={`rounded-2xl bg-black/20 px-4 py-3 ${index === 0 ? "border border-orange-300/30 text-lg font-black text-orange-100" : "text-sm font-bold text-white/80"}`}>
+                          {artist}
+                        </div>
+                      ))}
+                    </div>
+                  </CardContent>
+                </Card>
+              ))}
+            </div>
+          </section>
+
+          <section className="mb-16">
+            <div className="mb-8">
+              <p className="text-sm uppercase tracking-[0.3em] text-pink-200">Horarios</p>
+              <h3 className="text-4xl font-black">El sábado no se improvisa</h3>
+            </div>
+            <div className="grid gap-4 md:grid-cols-6">
+              {schedule.map((item) => (
+                <div key={`${item.time}-${item.title}`} className="rounded-[1.5rem] border border-white/10 bg-white/10 p-4 backdrop-blur">
+                  <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-2xl bg-cyan-300 text-[#080313]">{item.icon}</div>
+                  <p className="text-2xl font-black text-orange-200">{item.time}</p>
+                  <p className="mt-2 font-black">{item.title}</p>
+                  <p className="mt-1 text-xs text-white/60">{item.place}</p>
+                </div>
+              ))}
+            </div>
+          </section>
+
+          <section id="abonos" className="mb-16">
+            <div className="mb-8 flex items-end justify-between gap-4">
+              <div>
+                <p className="text-sm uppercase tracking-[0.3em] text-cyan-200">Abonos</p>
+                <h3 className="text-4xl font-black">Compra tu entrada</h3>
+              </div>
+              <div className="hidden rounded-2xl bg-white/10 px-5 py-3 text-right md:block">
+                <p className="text-sm text-white/60">Total carrito</p>
+                <p className="text-3xl font-black text-orange-200">{total} €</p>
+              </div>
+            </div>
+
+            <div className="grid gap-5 md:grid-cols-3">
+              {passes.map((pass) => (
+                <Card key={pass.id} className="rounded-[2rem] border-white/10 bg-white/10 text-white shadow-xl backdrop-blur">
+                  <CardContent className="p-6">
+                    <div className={`mb-5 h-2 rounded-full bg-gradient-to-r ${pass.color}`} />
+                    <p className="text-sm text-orange-200">{pass.tag}</p>
+                    <h4 className="mt-2 text-2xl font-black">{pass.name}</h4>
+                    <p className="mt-4 text-5xl font-black">{pass.price}€</p>
+                    <ul className="mt-5 space-y-2 text-sm text-white/75">
+                      {pass.perks.map((perk) => (
+                        <li key={perk} className="flex gap-2"><CheckCircle2 className="h-4 w-4 shrink-0 text-cyan-300" /> {perk}</li>
+                      ))}
+                    </ul>
+                    <div className="mt-6 flex items-center justify-between rounded-2xl bg-black/20 p-2">
+                      <Button variant="ghost" className="rounded-xl text-white hover:bg-white/10" onClick={() => changeQty(pass.id, -1)}><Minus className="h-4 w-4" /></Button>
+                      <span className="text-xl font-bold">{cart[pass.id]}</span>
+                      <Button className="rounded-xl bg-white text-[#080313] hover:bg-orange-100" onClick={() => changeQty(pass.id, 1)}><Plus className="h-4 w-4" /></Button>
+                    </div>
+                  </CardContent>
+                </Card>
+              ))}
+            </div>
+          </section>
+
+          <section id="experiencias" className="mb-16">
+            <p className="text-sm uppercase tracking-[0.3em] text-pink-200">Experiencias</p>
+            <h3 className="mb-8 text-4xl font-black">Planazos del sábado</h3>
+            <div className="grid gap-5 md:grid-cols-4">
+              {experiences.map((item) => (
+                <Card key={item.title} className="rounded-[2rem] border-white/10 bg-white/10 text-white backdrop-blur transition hover:-translate-y-1 hover:bg-white/15">
+                  <CardContent className="p-6">
+                    <div className="mb-5 flex items-center justify-between">
+                      <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-orange-400 to-fuchsia-500 text-white">{item.icon}</div>
+                      <span className="rounded-full bg-cyan-300 px-3 py-1 text-xs font-bold text-[#080313]">{item.badge}</span>
+                    </div>
+                    <h4 className="text-xl font-black">{item.title}</h4>
+                    <p className="mt-3 text-sm leading-6 text-white/75">{item.text}</p>
+                  </CardContent>
+                </Card>
+              ))}
+            </div>
+          </section>
+
+          <section id="merch" className="grid gap-6 md:grid-cols-[1.2fr_0.8fr]">
+            <Card className="rounded-[2rem] border-white/10 bg-white/10 text-white backdrop-blur">
+              <CardContent className="p-7">
+                <div className="mb-6 flex items-center gap-3">
+                  <Shirt className="h-7 w-7 text-orange-300" />
+                  <div>
+                    <p className="text-sm uppercase tracking-[0.3em] text-orange-200">Merchandising</p>
+                    <h3 className="text-3xl font-black">Llévate el sábado puesto</h3>
+                  </div>
+                </div>
+                <div className="grid gap-4 sm:grid-cols-2">
+                  {merch.map((item) => (
+                    <div key={item.id} className="flex items-center justify-between rounded-2xl bg-black/20 p-4">
+                      <div className="flex items-center gap-3">
+                        <span className="text-3xl">{item.emoji}</span>
+                        <div>
+                          <p className="font-bold">{item.name}</p>
+                          <p className="text-sm text-white/60">{item.price}€</p>
+                        </div>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <Button variant="ghost" className="h-8 w-8 rounded-xl p-0 text-white hover:bg-white/10" onClick={() => changeQty(item.id, -1)}><Minus className="h-4 w-4" /></Button>
+                        <span className="w-5 text-center font-bold">{cart[item.id]}</span>
+                        <Button className="h-8 w-8 rounded-xl bg-white p-0 text-[#080313] hover:bg-orange-100" onClick={() => changeQty(item.id, 1)}><Plus className="h-4 w-4" /></Button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </CardContent>
+            </Card>
+
+            <Card className="rounded-[2rem] border-orange-300/20 bg-gradient-to-br from-orange-400/20 to-fuchsia-500/20 text-white shadow-2xl backdrop-blur">
+              <CardContent className="p-7">
+                <p className="text-sm uppercase tracking-[0.3em] text-orange-200">Checkout demo</p>
+                <h3 className="mt-2 text-3xl font-black">Resumen</h3>
+                <div className="mt-6 space-y-3 text-sm text-white/80">
+                  {itemsInCart.length === 0 ? (
+                    <p>Tu carrito está vacío. Añade abonos o merchandising para empezar.</p>
+                  ) : (
+                    itemsInCart.map(([key, qty]) => {
+                      const pass = passes.find((p) => p.id === key);
+                      const item = pass || merchMap[key];
+                      return <div key={key} className="flex justify-between rounded-xl bg-white/10 px-3 py-2"><span>{item.name} x{qty}</span><span>{item.price * qty}€</span></div>;
+                    })
+                  )}
+                </div>
+                <div className="mt-6 flex items-end justify-between border-t border-white/15 pt-5">
+                  <div>
+                    <p className="text-sm text-white/60">Total</p>
+                    <p className="text-4xl font-black">{total}€</p>
+                  </div>
+                  <Button className="rounded-full bg-gradient-to-r from-orange-300 to-pink-400 px-6 font-black text-[#080313] hover:opacity-90">
+                    Comprar ahora
+                  </Button>
+                </div>
+                <p className="mt-4 text-xs text-white/50">Prototipo visual: el botón de compra simula la experiencia de carrito.</p>
+              </CardContent>
+            </Card>
+          </section>
+        </main>
+      </div>
+    </div>
+  );
+}
